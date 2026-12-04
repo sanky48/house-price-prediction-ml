@@ -326,18 +326,23 @@ elif page == "Admin Panel":
 
     st.title("🔐 Admin Panel")
 
+    admin_password = st.secrets.get("ADMIN_PASSWORD", "")
     password = st.text_input("Enter Admin Password", type="password")
 
-    if password == "admin123":   # Change password here
+    if not admin_password:
+        st.error("Admin password is not configured.")
+
+    elif password and password == admin_password:
 
         st.success("Access Granted")
         log_file = "logs/user_logs.csv"
-        if os.path.exists("logs/user_logs.csv"):
-            logs = pd.read_csv("logs/user_logs.csv")
+
+        if os.path.exists(log_file):
+            logs = pd.read_csv(log_file)
             st.subheader("📊 Prediction Logs")
             st.dataframe(logs)
         else:
             st.warning("No logs available yet.")
 
-    elif password != "":
+    elif password:
         st.error("Incorrect Password")
